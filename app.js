@@ -81,6 +81,8 @@ function attachEventListeners() {
   document.getElementById("cancelBtn").addEventListener("click", cancelSale)
   document.getElementById("finalizeBtn").addEventListener("click", finalizeSale)
 
+  document.getElementById("receiptType").addEventListener("change", handleReceiptTypeChange)
+
   // Promotions
   document.getElementById("createPromoBtn").addEventListener("click", openPromoModal)
   document.getElementById("promoForm").addEventListener("submit", handleCreatePromo)
@@ -401,6 +403,30 @@ function finalizeSale() {
     return
   }
 
+  clearErrors()
+  const receiptType = document.getElementById("receiptType").value
+  const customerDni = document.getElementById("customerDni").value.trim()
+  const customerRuc = document.getElementById("customerRuc").value.trim()
+
+  let isValid = true
+
+  if (receiptType === "factura" && !customerRuc) {
+    showError("customerRucError", "RUC es obligatorio para factura")
+    isValid = false
+  }
+
+  if (receiptType === "factura" && customerRuc && customerRuc.length !== 11) {
+    showError("customerRucError", "RUC debe tener 11 dígitos")
+    isValid = false
+  }
+
+  if (customerDni && customerDni.length !== 8) {
+    showError("customerDniError", "DNI debe tener 8 dígitos")
+    isValid = false
+  }
+
+  if (!isValid) return
+
   const statusDiv = document.getElementById("saleStatusMessage")
   const finalizeBtn = document.getElementById("finalizeBtn")
 
@@ -441,6 +467,9 @@ function finalizeSale() {
       total: total,
       date: new Date(),
       cashier: appState.currentUser,
+      receiptType: receiptType,
+      customerDni: customerDni || null,
+      customerRuc: customerRuc || null,
     }
 
     appState.salesData.push(sale)
@@ -456,6 +485,11 @@ function finalizeSale() {
 
     showReceipt(sale)
 
+    document.getElementById("receiptType").value = "boleta"
+    document.getElementById("customerDni").value = ""
+    document.getElementById("customerRuc").value = ""
+    handleReceiptTypeChange()
+
     setTimeout(() => {
       statusDiv.style.display = "none"
     }, 3000)
@@ -463,7 +497,16 @@ function finalizeSale() {
 }
 
 function showReceipt(sale) {
+  const receiptType = sale.receiptType === "factura" ? "FACTURA" : "BOLETA"
+  const customerInfo = sale.customerRuc
+    ? `RUC: ${sale.customerRuc}`
+    : sale.customerDni
+      ? `DNI: ${sale.customerDni}`
+      : "Sin identificación"
+
   document.getElementById("receiptNumber").textContent = sale.id
+  document.getElementById("receiptType").textContent = receiptType
+  document.getElementById("receiptCustomer").textContent = customerInfo
   document.getElementById("receiptDate").textContent = sale.date.toLocaleDateString("es-PE")
   document.getElementById("receiptTime").textContent = sale.date.toLocaleTimeString("es-PE")
   document.getElementById("receiptCashier").textContent = sale.cashier
@@ -494,45 +537,6 @@ function showReceipt(sale) {
   document.getElementById("printReceiptBtn").onclick = () => {
     window.print()
   }
-}
-
-function showUndoNotification(message) {
-  const undoContainer = document.getElementById("undoContainer")
-  document.getElementById("undoMessage").textContent = message
-  undoContainer.style.display = "flex"
-
-  let countdown = 10
-  const timerEl = document.getElementById("undoTimer")
-
-  if (appState.undoTimer) clearInterval(appState.undoTimer)
-
-  appState.undoTimer = setInterval(() => {
-    countdown--
-    timerEl.textContent = countdown + "s"
-
-    if (countdown <= 0) {
-      clearInterval(appState.undoTimer)
-      undoContainer.style.display = "none"
-      appState.undoData = null
-    }
-  }, 1000)
-
-  document.getElementById("undoBtn").addEventListener("click", undoAction, { once: true })
-}
-
-function undoAction() {
-  if (appState.undoData) {
-    if (appState.undoData.items) {
-      appState.saleItems = appState.undoData.items
-    } else {
-      appState.saleItems.push(appState.undoData)
-    }
-    updatePosTable()
-  }
-
-  clearInterval(appState.undoTimer)
-  document.getElementById("undoContainer").style.display = "none"
-  appState.undoData = null
 }
 
 // ===== PROMOTIONS =====
@@ -915,4 +919,33 @@ function initializeCashierDropdown() {
     option.textContent = cashier
     cashierSelect.appendChild(option)
   })
+}
+
+function handleReceiptTypeChange() {
+  const receiptType = document.getElementById("receiptType").value
+  const rucGroup = document.getElementById("rucGroup")
+  const customerRuc = document.getElementById("customerRuc")
+  const customerDni = document.getElementById("customerDni")
+
+  if (receiptType === "factura") {
+    rucGroup.style.display = "block"
+    customerRuc.required = true
+    customerDni.required = false
+  } else {
+    rucGroup.style.display = "none"
+    customerRuc.required = false
+    customerRuc.value = ""
+    customerDni.required = false
+  }
+}
+
+function showUndoNotification(message) {
+  const notificationDiv = document.getElementById("undoNotification")
+  notificationDiv.textContent = message
+  notificationDiv.style.display = "block"
+
+  // Hide notification after 3 seconds
+  setTimeout(() => {
+    notificationDiv.style.display = "none"
+  }, 3000)
 }

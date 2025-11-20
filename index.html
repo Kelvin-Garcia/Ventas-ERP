@@ -154,6 +154,29 @@
                             </div>
                         </div>
 
+                        <!-- Added receipt type and customer data section -->
+                        <div class="receipt-type-section">
+                            <div class="form-group">
+                                <label>Tipo de Comprobante *</label>
+                                <select id="receiptType" required>
+                                    <option value="boleta">Boleta</option>
+                                    <option value="factura">Factura</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>DNI del Cliente (opcional)</label>
+                                <input type="text" id="customerDni" placeholder="Ej: 12345678" maxlength="8" pattern="[0-9]*">
+                                <span class="error-message" id="customerDniError"></span>
+                            </div>
+
+                            <div class="form-group" id="rucGroup" style="display: none;">
+                                <label>RUC del Cliente *</label>
+                                <input type="text" id="customerRuc" placeholder="Ej: 12345678901" maxlength="11" pattern="[0-9]*">
+                                <span class="error-message" id="customerRucError"></span>
+                            </div>
+                        </div>
+
                         <div class="pos-actions">
                             <button class="btn btn-secondary" id="pauseBtn">Pausar Venta</button>
                             <button class="btn btn-secondary" id="resumeBtn" style="display: none;">Reanudar</button>
@@ -402,18 +425,20 @@
     <div id="receiptModal" class="modal" style="display: none;">
         <div class="modal-content modal-lg">
             <div class="modal-header">
-                <h2>Comprobante Electrónico</h2>
-                <button class="modal-close" onclick="closeModal('receiptModal')">&times;</button>
+                <h2>Comprobante de Venta</h2>
+                <button class="modal-close" onclick="closeReceiptModal()">&times;</button>
             </div>
             <div class="modal-body receipt">
                 <div class="receipt-header">
                     <div class="metro-logo-large">M</div>
                     <h2>ERP Metro</h2>
-                    <p>Comprobante de Venta</p>
+                    <!-- Added receipt type and customer info display -->
+                    <p id="receiptType">BOLETA</p>
+                    <p id="receiptCustomer">Sin identificación</p>
                 </div>
 
                 <div class="receipt-details">
-                    <p><strong>N° Boleta:</strong> <span id="receiptNumber"></span></p>
+                    <p><strong>Boleta N°:</strong> <span id="receiptNumber"></span></p>
                     <p><strong>Fecha:</strong> <span id="receiptDate"></span></p>
                     <p><strong>Hora:</strong> <span id="receiptTime"></span></p>
                     <p><strong>Cajero:</strong> <span id="receiptCashier"></span></p>
@@ -424,7 +449,7 @@
                         <tr>
                             <th>Descripción</th>
                             <th>Cant.</th>
-                            <th>P. Unit.</th>
+                            <th>Precio</th>
                             <th>Total</th>
                         </tr>
                     </thead>
@@ -448,14 +473,12 @@
                 </div>
 
                 <div class="receipt-footer">
-                    <p>¡Gracias por su compra!</p>
-                    <p id="qrCode" style="font-size: 12px; color: #666;">
-                        Código de validación: <strong id="validationCode"></strong>
-                    </p>
+                    <p>Código de Validación: <strong id="validationCode"></strong></p>
+                    <p>Gracias por su compra</p>
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeModal('receiptModal')">Cerrar</button>
+                <button class="btn btn-secondary" onclick="closeReceiptModal()">Cerrar</button>
                 <button class="btn btn-primary" id="printReceiptBtn">Imprimir</button>
             </div>
         </div>

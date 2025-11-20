@@ -887,6 +887,45 @@ body {
   margin: 4px 0;
 }
 
+/* Added receipt type section styles */
+.receipt-type-section {
+  background: var(--color-light);
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.receipt-type-section .form-group {
+  margin: 0;
+}
+
+.receipt-type-section label {
+  font-weight: 600;
+  font-size: 13px;
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-dark);
+}
+
+.receipt-type-section input,
+.receipt-type-section select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.receipt-type-section input:focus,
+.receipt-type-section select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px rgba(210, 27, 27, 0.1);
+}
+
 /* ===== CARDS ===== */
 .card {
   background: var(--color-white);
@@ -1103,6 +1142,10 @@ body {
 
   .input-group {
     flex-direction: column;
+  }
+
+  .receipt-type-section {
+    grid-template-columns: 1fr;
   }
 }
 
