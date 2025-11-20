@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP Metro - Módulo de Ventas</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app" class="app">
+        <!-- Login screen (initially visible) -->
+        <div id="loginScreen" class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="metro-logo">M</div>
+                    <h1>ERP Metro</h1>
+                    <p>Módulo de Ventas</p>
+                </div>
+                
+                <form id="loginForm" class="login-form">
+                    <div class="form-group">
+                        <label for="username">Usuario</label>
+                        <input type="text" id="username" name="username" placeholder="Ingrese su usuario" required>
+                        <span class="error-message" id="usernameError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" name="password" placeholder="Ingrese su contraseña" required>
+                        <span class="error-message" id="passwordError"></span>
+                    </div>
+
+                    <!-- Added role selection dropdown -->
+                    <div class="form-group">
+                        <label for="userRole">Rol</label>
+                        <select id="userRole" name="userRole" required>
+                            <option value="">-- Seleccionar Rol --</option>
+                            <option value="cajero">Cajero</option>
+                            <option value="supervisor">Supervisor</option>
+                        </select>
+                        <span class="error-message" id="userRoleError"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg">Ingresar</button>
+                </form>
+
+                <div class="login-footer">
+                    <a href="#" class="link-secondary">¿Olvidó su contraseña?</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main application (hidden by default) -->
+        <div id="mainApp" class="main-app" style="display: none;">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <div class="metro-logo-header">M</div>
+                    <span class="brand-name">ERP Metro</span>
+                </div>
+                <div class="header-right">
+                    <span class="user-info">
+                        <span class="user-name" id="userName">Admin</span>
+                        <span class="user-role-badge" id="userRoleBadge">Cajero</span>
+                    </span>
+                    <button class="btn-logout" id="logoutBtn">Salir</button>
+                </div>
+            </header>
+
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar">
+                <nav class="menu">
+                    <!-- Updated data-roles: POS and Returns only for cajero, Promotions and Reports only for supervisor -->
+                    <button class="menu-item active" data-page="pos" data-roles="cajero">
+                        <span class="menu-icon">💳</span>
+                        <span class="menu-label">POS / Venta</span>
+                    </button>
+                    <button class="menu-item" data-page="returns" data-roles="cajero">
+                        <span class="menu-icon">↩️</span>
+                        <span class="menu-label">Devoluciones</span>
+                    </button>
+                    <button class="menu-item" data-page="promotions" data-roles="supervisor">
+                        <span class="menu-icon">🎁</span>
+                        <span class="menu-label">Promociones</span>
+                    </button>
+                    <button class="menu-item" data-page="reports" data-roles="supervisor">
+                        <span class="menu-icon">📊</span>
+                        <span class="menu-label">Reportes</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- POS / Registrar Venta Page -->
+                <div id="pos" class="page active">
+                    <h1>Registrar Venta</h1>
+                    
+                    <div class="pos-container">
+                        <div class="pos-input-section">
+                            <label>Código SKU / Barras</label>
+                            <div class="input-group">
+                                <input type="text" id="skuInput" placeholder="Escanee o ingrese código...">
+                                <button id="addItemBtn" class="btn btn-primary">Agregar</button>
+                            </div>
+                        </div>
+
+                        <table class="pos-table">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Descripción</th>
+                                    <th>Cant.</th>
+                                    <th>P. Unit.</th>
+                                    <th>Código Promo</th>
+                                    <th>Desc.</th>
+                                    <th>Subtotal</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="posItems">
+                                <tr style="display: none;" class="template">
+                                    <td class="code"></td>
+                                    <td class="description"></td>
+                                    <td><input type="number" class="qty" value="1" min="1"></td>
+                                    <td class="price"></td>
+                                    <td><input type="text" class="promo-code" placeholder="PROMO123"></td>
+                                    <td class="discount">0%</td>
+                                    <td class="subtotal">S/0</td>
+                                    <td><button class="btn btn-small btn-delete" onclick="removeItem(this)">X</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="pos-summary">
+                            <div class="summary-row">
+                                <span>Subtotal:</span>
+                                <span id="subtotal">S/0.00</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Descuentos:</span>
+                                <span id="discounts">S/0.00</span>
+                            </div>
+                            <div class="summary-row highlight">
+                                <span>Total:</span>
+                                <span id="total">S/0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="pos-actions">
+                            <button class="btn btn-secondary" id="pauseBtn">Pausar Venta</button>
+                            <button class="btn btn-secondary" id="resumeBtn" style="display: none;">Reanudar</button>
+                            <button class="btn btn-warning" id="cancelBtn">Anular</button>
+                            <button class="btn btn-primary btn-lg" id="finalizeBtn">Finalizar Venta</button>
+                        </div>
+
+                        <div id="saleStatusMessage" class="status-message" style="display: none;"></div>
+                    </div>
+
+                    <div id="undoContainer" class="undo-notification" style="display: none;">
+                        <span id="undoMessage"></span>
+                        <button id="undoBtn" class="btn btn-small">Deshacer</button>
+                        <span id="undoTimer"></span>
+                    </div>
+                </div>
+
+                <!-- Gestión de Promociones Page -->
+                <div id="promotions" class="page">
+                    <h1>Gestión de Promociones</h1>
+                    <button class="btn btn-primary" id="createPromoBtn">Crear Promoción</button>
+
+                    <div class="promotions-list" id="promotionsList">
+                        <div class="card">
+                            <h3>Oferta Arroz Integral</h3>
+                            <p>Código: <strong>PROMO-ARR-001</strong></p>
+                            <p>Tipo: <strong>Porcentaje</strong></p>
+                            <p>Valor: <strong>15%</strong></p>
+                            <p>Vigencia: <strong>20/11/2025 - 30/11/2025</strong></p>
+                            <p>Productos: <strong>SKU-001 (Arroz 1kg)</strong></p>
+                            <div class="button-group">
+                                <button class="btn btn-secondary btn-small">Editar</button>
+                                <button class="btn btn-warning btn-small">Desactivar</button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3>Descuento Aceite</h3>
+                            <p>Código: <strong>PROMO-ACEI-002</strong></p>
+                            <p>Tipo: <strong>Monto Fijo</strong></p>
+                            <p>Valor: <strong>S/2.50</strong></p>
+                            <p>Vigencia: <strong>15/11/2025 - 31/12/2025</strong></p>
+                            <p>Productos: <strong>SKU-002 (Aceite Girasol 1L)</strong></p>
+                            <div class="button-group">
+                                <button class="btn btn-secondary btn-small">Editar</button>
+                                <button class="btn btn-warning btn-small">Desactivar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Devoluciones / Anulaciones Page -->
+                <div id="returns" class="page">
+                    <h1>Devoluciones y Anulaciones</h1>
+
+                    <div class="search-section">
+                        <div class="input-group">
+                            <input type="text" id="receiptSearch" placeholder="Buscar por N° boleta...">
+                            <input type="text" id="dniSearch" placeholder="Buscar por DNI...">
+                            <button class="btn btn-primary" id="searchReturnBtn">Buscar</button>
+                        </div>
+                    </div>
+
+                    <div id="returnDetails" class="return-details" style="display: none;">
+                        <h2>Detalle de Venta</h2>
+                        <div class="detail-info">
+                            <p><strong>Boleta N°:</strong> <span id="receiptNum"></span></p>
+                            <p><strong>Cliente DNI:</strong> <span id="clientDni"></span></p>
+                            <p><strong>Fecha:</strong> <span id="saleDate"></span></p>
+                            <p><strong>Monto Total:</strong> <span id="totalAmount"></span></p>
+                        </div>
+
+                        <h3>Items para Devolución</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Descripción</th>
+                                    <th>Cant. Vendida</th>
+                                    <th>Cant. a Devolver</th>
+                                    <th>Motivo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="returnItems">
+                                <tr class="template" style="display: none;">
+                                    <td class="code"></td>
+                                    <td class="description"></td>
+                                    <td class="sold-qty"></td>
+                                    <td><input type="number" class="return-qty" value="0" min="0"></td>
+                                    <td>
+                                        <select class="return-reason">
+                                            <option value="">-- Seleccionar --</option>
+                                            <option value="defecto">Defecto</option>
+                                            <option value="danio">Daño</option>
+                                            <option value="cambio">Cambio de producto</option>
+                                            <option value="otro">Otro</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="button-group">
+                            <button class="btn btn-primary" id="processReturnBtn">Procesar Devolución</button>
+                            <button class="btn btn-secondary" id="cancelReturnBtn">Cancelar</button>
+                        </div>
+                    </div>
+
+                    <div id="noResults" class="alert alert-info" style="display: none;">
+                        Ingrese N° boleta o DNI para buscar ventas.
+                    </div>
+                </div>
+
+                <!-- Reportes Page -->
+                <div id="reports" class="page">
+                    <h1>Reportes y Analytics</h1>
+
+                    <div class="filters-section">
+                        <div class="filter-group">
+                            <label>Desde:</label>
+                            <input type="date" id="dateFrom">
+                        </div>
+                        <div class="filter-group">
+                            <label>Hasta:</label>
+                            <input type="date" id="dateTo">
+                        </div>
+                        <div class="filter-group">
+                            <label>Cajero:</label>
+                            <select id="cashierFilter">
+                                <option value="">-- Todos los cajeros --</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" id="generateReportBtn">Generar</button>
+                    </div>
+
+                    <div id="reportResults" style="display: none;" class="report-section">
+                        <div class="report-actions">
+                            <button class="btn btn-secondary" id="exportCSVBtn">Exportar CSV</button>
+                            <button class="btn btn-secondary" id="exportPDFBtn">Exportar PDF</button>
+                        </div>
+
+                        <table class="data-table" id="reportTable">
+                            <thead>
+                                <tr>
+                                    <th>Boleta</th>
+                                    <th>Fecha</th>
+                                    <th>Cajero</th>
+                                    <th>Monto</th>
+                                    <th>Items</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="createPromoModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nueva Promoción</h2>
+                <button class="modal-close" onclick="closeModal('createPromoModal')">&times;</button>
+            </div>
+            <form id="promoForm" class="modal-body">
+                <div class="form-group">
+                    <label for="promoCode">Código de Promoción *</label>
+                    <input type="text" id="promoCode" required placeholder="Ej: PROMO-001">
+                    <span class="error-message" id="promoCodeError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="promoName">Nombre de Promoción *</label>
+                    <input type="text" id="promoName" required placeholder="Ej: Descuento Arroz">
+                    <span class="error-message" id="promoNameError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="promoType">Tipo *</label>
+                    <select id="promoType" required>
+                        <option value="">-- Seleccionar --</option>
+                        <option value="percentage">Porcentaje (%)</option>
+                        <option value="fixed">Monto Fijo (S/.)</option>
+                    </select>
+                    <span class="error-message" id="promoTypeError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="promoValue">Valor *</label>
+                    <input type="number" id="promoValue" required placeholder="0" min="0" step="0.01">
+                    <span class="error-message" id="promoValueError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="promoStart">Fecha Inicio *</label>
+                    <input type="date" id="promoStart" required>
+                    <span class="error-message" id="promoStartError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="promoEnd">Fecha Fin *</label>
+                    <input type="date" id="promoEnd" required>
+                    <span class="error-message" id="promoEndError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="promoProducts">Productos Aplicables *</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="product" value="SKU-001"> SKU-001 (Arroz 1kg)</label>
+                        <label><input type="checkbox" name="product" value="SKU-002"> SKU-002 (Aceite Girasol 1L)</label>
+                        <label><input type="checkbox" name="product" value="SKU-003"> SKU-003 (Azúcar 1kg)</label>
+                        <label><input type="checkbox" name="product" value="SKU-004"> SKU-004 (Leche Fresca 1L)</label>
+                        <label><input type="checkbox" name="product" value="SKU-005"> SKU-005 (Pan Francés 500g)</label>
+                    </div>
+                    <span class="error-message" id="promoProductsError"></span>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('createPromoModal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear Promoción</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación -->
+    <div id="confirmModal" class="modal" style="display: none;">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2 id="confirmTitle">Confirmar acción</h2>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="confirmCancel">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="confirmOK">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Comprobante Electrónico -->
+    <div id="receiptModal" class="modal" style="display: none;">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2>Comprobante Electrónico</h2>
+                <button class="modal-close" onclick="closeModal('receiptModal')">&times;</button>
+            </div>
+            <div class="modal-body receipt">
+                <div class="receipt-header">
+                    <div class="metro-logo-large">M</div>
+                    <h2>ERP Metro</h2>
+                    <p>Comprobante de Venta</p>
+                </div>
+
+                <div class="receipt-details">
+                    <p><strong>N° Boleta:</strong> <span id="receiptNumber"></span></p>
+                    <p><strong>Fecha:</strong> <span id="receiptDate"></span></p>
+                    <p><strong>Hora:</strong> <span id="receiptTime"></span></p>
+                    <p><strong>Cajero:</strong> <span id="receiptCashier"></span></p>
+                </div>
+
+                <table class="receipt-items">
+                    <thead>
+                        <tr>
+                            <th>Descripción</th>
+                            <th>Cant.</th>
+                            <th>P. Unit.</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="receiptItemsBody">
+                    </tbody>
+                </table>
+
+                <div class="receipt-summary">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span id="receiptSubtotal">S/0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Descuentos:</span>
+                        <span id="receiptDiscounts">S/0.00</span>
+                    </div>
+                    <div class="summary-row highlight">
+                        <span>TOTAL:</span>
+                        <span id="receiptTotal">S/0.00</span>
+                    </div>
+                </div>
+
+                <div class="receipt-footer">
+                    <p>¡Gracias por su compra!</p>
+                    <p id="qrCode" style="font-size: 12px; color: #666;">
+                        Código de validación: <strong id="validationCode"></strong>
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('receiptModal')">Cerrar</button>
+                <button class="btn btn-primary" id="printReceiptBtn">Imprimir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Comprobante de Devolución -->
+    <div id="returnReceiptModal" class="modal" style="display: none;">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2>Comprobante de Devolución</h2>
+                <button class="modal-close" onclick="closeModal('returnReceiptModal')">&times;</button>
+            </div>
+            <div class="modal-body receipt">
+                <div class="receipt-header">
+                    <div class="metro-logo-large">M</div>
+                    <h2>ERP Metro</h2>
+                    <p>Comprobante de Devolución</p>
+                </div>
+
+                <div class="receipt-details">
+                    <p><strong>N° Comprobante Devolución:</strong> <span id="returnReceiptNumber"></span></p>
+                    <p><strong>N° Boleta Original:</strong> <span id="returnOriginalReceipt"></span></p>
+                    <p><strong>Fecha:</strong> <span id="returnReceiptDate"></span></p>
+                    <p><strong>Hora:</strong> <span id="returnReceiptTime"></span></p>
+                    <p><strong>Cajero:</strong> <span id="returnReceiptCashier"></span></p>
+                    <p><strong>DNI Cliente:</strong> <span id="returnReceiptDni"></span></p>
+                </div>
+
+                <h3>Items Devueltos</h3>
+                <table class="receipt-items">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                            <th>Cant. Devuelta</th>
+                            <th>P. Unit.</th>
+                            <th>Subtotal</th>
+                            <th>Motivo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="returnReceiptItemsBody">
+                    </tbody>
+                </table>
+
+                <div class="receipt-summary">
+                    <div class="summary-row">
+                        <span>Monto Total Devuelto:</span>
+                        <span id="returnReceiptTotal">S/0.00</span>
+                    </div>
+                </div>
+
+                <div class="receipt-footer">
+                    <p>Devolución procesada correctamente</p>
+                    <p id="returnQrCode" style="font-size: 12px; color: #666;">
+                        Código de validación: <strong id="returnValidationCode"></strong>
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('returnReceiptModal')">Cerrar</button>
+                <button class="btn btn-primary" id="printReturnReceiptBtn">Imprimir</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
