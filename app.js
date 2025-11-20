@@ -407,6 +407,7 @@ function finalizeSale() {
   const receiptType = document.getElementById("receiptType").value
   const customerDni = document.getElementById("customerDni").value.trim()
   const customerRuc = document.getElementById("customerRuc").value.trim()
+  const paymentMethod = document.getElementById("paymentMethod").value
 
   let isValid = true
 
@@ -422,6 +423,11 @@ function finalizeSale() {
 
   if (customerDni && customerDni.length !== 8) {
     showError("customerDniError", "DNI debe tener 8 dígitos")
+    isValid = false
+  }
+
+  if (!paymentMethod) {
+    showError("paymentMethodError", "Seleccione un método de pago")
     isValid = false
   }
 
@@ -470,6 +476,7 @@ function finalizeSale() {
       receiptType: receiptType,
       customerDni: customerDni || null,
       customerRuc: customerRuc || null,
+      paymentMethod: paymentMethod,
     }
 
     appState.salesData.push(sale)
@@ -488,6 +495,7 @@ function finalizeSale() {
     document.getElementById("receiptType").value = "boleta"
     document.getElementById("customerDni").value = ""
     document.getElementById("customerRuc").value = ""
+    document.getElementById("paymentMethod").value = ""
     handleReceiptTypeChange()
 
     setTimeout(() => {
@@ -528,6 +536,16 @@ function showReceipt(sale) {
   document.getElementById("receiptSubtotal").textContent = "S/" + sale.subtotal.toFixed(2)
   document.getElementById("receiptDiscounts").textContent = "S/" + sale.discounts.toFixed(2)
   document.getElementById("receiptTotal").textContent = "S/" + sale.total.toFixed(2)
+
+  const paymentMethodLabel = {
+    efectivo: "Efectivo",
+    tarjeta_debito: "Tarjeta de Débito",
+    tarjeta_credito: "Tarjeta de Crédito",
+    transferencia: "Transferencia Bancaria",
+    billetera_digital: "Billetera Digital",
+  }
+  document.getElementById("receiptPaymentMethod").textContent =
+    paymentMethodLabel[sale.paymentMethod] || sale.paymentMethod
 
   const validationCode = "V" + Math.random().toString(36).substring(2, 11).toUpperCase()
   document.getElementById("validationCode").textContent = validationCode
@@ -674,6 +692,7 @@ function searchReturn() {
 function processReturn() {
   const tbody = document.getElementById("returnItems")
   const rows = tbody.querySelectorAll("tr:not(.template)")
+  const refundPaymentMethod = document.getElementById("refundPaymentMethod").value
 
   const returnItems = []
   let totalReturned = 0
@@ -707,14 +726,14 @@ function processReturn() {
     return
   }
 
-  showReturnReceipt(returnItems, totalReturned)
+  showReturnReceipt(returnItems, totalReturned, refundPaymentMethod)
 
   document.getElementById("returnDetails").style.display = "none"
   document.getElementById("receiptSearch").value = ""
   document.getElementById("dniSearch").value = ""
 }
 
-function showReturnReceipt(returnItems, totalReturned) {
+function showReturnReceipt(returnItems, totalReturned, refundPaymentMethod) {
   const returnNumber = "DEV-" + Date.now()
 
   document.getElementById("returnReceiptNumber").textContent = returnNumber
@@ -741,6 +760,16 @@ function showReturnReceipt(returnItems, totalReturned) {
   })
 
   document.getElementById("returnReceiptTotal").textContent = "S/" + totalReturned.toFixed(2)
+
+  const paymentMethodLabel = {
+    efectivo: "Efectivo",
+    tarjeta_debito: "Tarjeta de Débito",
+    tarjeta_credito: "Tarjeta de Crédito",
+    transferencia: "Transferencia Bancaria",
+    billetera_digital: "Billetera Digital",
+  }
+  document.getElementById("returnReceiptRefundMethod").textContent =
+    paymentMethodLabel[refundPaymentMethod] || refundPaymentMethod
 
   const validationCode = "D" + Math.random().toString(36).substring(2, 11).toUpperCase()
   document.getElementById("returnValidationCode").textContent = validationCode

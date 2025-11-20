@@ -175,6 +175,20 @@
                                 <input type="text" id="customerRuc" placeholder="Ej: 12345678901" maxlength="11" pattern="[0-9]*">
                                 <span class="error-message" id="customerRucError"></span>
                             </div>
+
+                            <!-- Added payment method selector -->
+                            <div class="form-group">
+                                <label>Método de Pago *</label>
+                                <select id="paymentMethod" required>
+                                    <option value="">-- Seleccionar --</option>
+                                    <option value="efectivo">Efectivo</option>
+                                    <option value="tarjeta_debito">Tarjeta de Débito</option>
+                                    <option value="tarjeta_credito">Tarjeta de Crédito</option>
+                                    <option value="transferencia">Transferencia Bancaria</option>
+                                    <option value="billetera_digital">Billetera Digital</option>
+                                </select>
+                                <span class="error-message" id="paymentMethodError"></span>
+                            </div>
                         </div>
 
                         <div class="pos-actions">
@@ -249,6 +263,11 @@
                             <p><strong>Monto Total:</strong> <span id="totalAmount"></span></p>
                         </div>
 
+                        <!-- Added payment method display for returns -->
+                        <div class="detail-info">
+                            <p><strong>Método de Pago Original:</strong> <span id="originalPaymentMethod"></span></p>
+                        </div>
+
                         <h3>Items para Devolución</h3>
                         <table class="data-table">
                             <thead>
@@ -278,6 +297,22 @@
                                 </tr>
                             </tbody>
                         </table>
+
+                        <!-- Added payment method selector for returns -->
+                        <div class="receipt-type-section">
+                            <div class="form-group">
+                                <label>Método de Reembolso *</label>
+                                <select id="refundPaymentMethod" required>
+                                    <option value="">-- Seleccionar --</option>
+                                    <option value="efectivo">Efectivo</option>
+                                    <option value="tarjeta_debito">Tarjeta de Débito</option>
+                                    <option value="tarjeta_credito">Tarjeta de Crédito</option>
+                                    <option value="transferencia">Transferencia Bancaria</option>
+                                    <option value="billetera_digital">Billetera Digital</option>
+                                </select>
+                                <span class="error-message" id="refundPaymentMethodError"></span>
+                            </div>
+                        </div>
 
                         <div class="button-group">
                             <button class="btn btn-primary" id="processReturnBtn">Procesar Devolución</button>
@@ -442,6 +477,7 @@
                     <p><strong>Fecha:</strong> <span id="receiptDate"></span></p>
                     <p><strong>Hora:</strong> <span id="receiptTime"></span></p>
                     <p><strong>Cajero:</strong> <span id="receiptCashier"></span></p>
+                    <p><strong>Método de Pago:</strong> <span id="receiptPaymentMethod"></span></p>
                 </div>
 
                 <table class="receipt-items">
@@ -505,6 +541,7 @@
                     <p><strong>Hora:</strong> <span id="returnReceiptTime"></span></p>
                     <p><strong>Cajero:</strong> <span id="returnReceiptCashier"></span></p>
                     <p><strong>DNI Cliente:</strong> <span id="returnReceiptDni"></span></p>
+                    <p><strong>Método de Reembolso:</strong> <span id="returnReceiptRefundMethod"></span></p>
                 </div>
 
                 <h3>Items Devueltos</h3>
