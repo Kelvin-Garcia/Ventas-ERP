@@ -539,10 +539,7 @@ function showReceipt(sale) {
 
   const paymentMethodLabel = {
     efectivo: "Efectivo",
-    tarjeta_debito: "Tarjeta de Débito",
-    tarjeta_credito: "Tarjeta de Crédito",
-    transferencia: "Transferencia Bancaria",
-    billetera_digital: "Billetera Digital",
+    tarjeta: "Tarjeta",
   }
   document.getElementById("receiptPaymentMethod").textContent =
     paymentMethodLabel[sale.paymentMethod] || sale.paymentMethod
@@ -763,10 +760,7 @@ function showReturnReceipt(returnItems, totalReturned, refundPaymentMethod) {
 
   const paymentMethodLabel = {
     efectivo: "Efectivo",
-    tarjeta_debito: "Tarjeta de Débito",
-    tarjeta_credito: "Tarjeta de Crédito",
-    transferencia: "Transferencia Bancaria",
-    billetera_digital: "Billetera Digital",
+    tarjeta: "Tarjeta",
   }
   document.getElementById("returnReceiptRefundMethod").textContent =
     paymentMethodLabel[refundPaymentMethod] || refundPaymentMethod
